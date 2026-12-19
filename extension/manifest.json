@@ -1,0 +1,10 @@
+{
+  "manifest_version": 2,
+  "name": "NEXUS SPIDER Bridge",
+  "version": "0.4.0",
+  "description": "Sends the active web page's readable content to the local NEXUS SPIDER pet.",
+  "browser_specific_settings": {"gecko": {"id": "nexus-spider@example.local", "strict_min_version": "109.0"}},
+  "permissions": ["activeTab", "tabs", "nativeMessaging", "<all_urls>"],
+  "background": {"scripts": ["background.js"]},
+  "content_scripts": [{"matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle"}]
+}

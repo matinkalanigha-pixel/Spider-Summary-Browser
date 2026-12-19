@@ -1,0 +1,13 @@
+NEXUS-SPIDER v0.39 — gait and kinematic update
+
+This release preserves the v0.38 black chassis and red sensor. The work is concentrated on the eight legs and walking cycle:
+
+- Foot targets are now clamped relative to the coxa so the two main links never need to stretch beyond their reachable range.
+- The rear and front outer pairs use the same mirrored inverse-kinematics solver and retain visibly bent knees.
+- A separate distal/tarsal bend is drawn on every leg.
+- Front feet project beyond the front chassis edge; rear feet project beyond the rear edge.
+- The middle leg pairs remain wide but sit closer to the front/rear pairs.
+- The two diagonal groups alternate with a short rear-to-front stagger.
+- The foot follows a lifted arc during swing; knee and tarsus flex a little more in mid-air.
+
+The browser, page reading, extraction, and collection behavior are preserved. The body now advances gradually through the viewport during a scan while retaining its lateral steering, black chassis, and red sensor.

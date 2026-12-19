@@ -1,0 +1,2 @@
+NEXUS-SPIDER v0.39
+Video-based 8-leg gait with reachable inverse kinematics

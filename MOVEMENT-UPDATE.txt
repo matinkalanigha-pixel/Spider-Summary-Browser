@@ -1,0 +1,18 @@
+NEXUS-SPIDER v0.39 — VIDEO-BASED GAIT UPDATE
+
+- Added spider_kinematics.py as the shared pure-Python source for stance targets and articulated leg points.
+- Fixed unreachable foot targets: each landing point is clamped relative to its coxa so the main links stay inside their physical reach.
+- Reworked the stance to keep front and rear pairs projecting beyond the chassis while the middle pairs remain wide and close to them.
+- Applied the same mirrored two-link knee solver to all eight legs; every foot now has a visible knee bend and a separate distal/tarsal kink.
+- Added a small extra knee/tarsus fold during the airborne part of a step.
+- Reordered the alternating diagonal groups into rear-to-front travelling waves with a short stagger between legs.
+- Slowed the swing slightly and increased the rounded lift arc so take-off, flexion, and touchdown are visible.
+- Added gradual forward body progression through the viewport while preserving planted-foot support, body lean, browser integration, page reading, and the black/red chassis palette.
+
+Tests:
+  python -m unittest discover -s tests -v
+
+Preview:
+  python tools/render_gait_preview.py
+
+The geometry tests do not require PySide6. A live Qt runtime test still requires PySide6 and QtWebEngine.
