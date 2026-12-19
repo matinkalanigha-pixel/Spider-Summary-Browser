@@ -9,7 +9,32 @@ The application can open public web pages in its built-in browser, scan and coll
 - [matin.kalanigha-pixel](https://github.com/matinkalanigha-pixel)
 - [GitHub Copilot](https://github.com/features/copilot)
 
-![Spider gait preview](GAIT-PREVIEW-v0.39.png)
+<p align="center">
+  <img
+    src="GAIT-CYCLE-v0.39.gif"
+    alt="Animated preview of the eight-legged spider"
+    width="720"
+  >
+</p>
+
+<p align="center">
+  <a href="https://github.com/matinkalanigha-pixel/Spider-Summary-Browser/actions/workflows/tests.yml">
+    <img
+      src="https://github.com/matinkalanigha-pixel/Spider-Summary-Browser/actions/workflows/tests.yml/badge.svg?branch=main"
+      alt="Python unit tests"
+    >
+  </a>
+  <a href="LICENSE">
+    <img
+      src="https://img.shields.io/badge/License-MIT-yellow.svg"
+      alt="MIT License"
+    >
+  </a>
+  <img
+    src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white"
+    alt="Python 3.10+"
+  >
+</p>
 
 ## Features
 
