@@ -118,6 +118,11 @@ The reader's URL-entry workflow and the standalone crawler reject private and lo
 
 This is an evolving project. Firefox extension loading is currently manual and temporary, and local-model integration is experimental. Page extraction, summaries, and browser behavior may vary between websites.
 
+## Contributors
+
+- [Matin](https://github.com/matinkalanigha-pixel)
+- [GitHub Copilot](https://github.com/features/copilot)
+
 ## About
 
 Created by **Matin**. Suggestions, bug reports, and contributions are welcome.
