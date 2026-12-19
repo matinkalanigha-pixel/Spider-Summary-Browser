@@ -4,6 +4,11 @@ A Python desktop web reader with an animated eight-legged spider, page-text extr
 
 The application can open public web pages in its built-in browser, scan and collect notable text, and show a summary. An optional Firefox extension can send the active tab's page text to the application. A separate command-line tool can read pages or perform a bounded crawl.
 
+## Contributors
+
+- [matin.kalanigha-pixel](https://github.com/matinkalanigha-pixel)
+- [GitHub Copilot](https://github.com/features/copilot)
+
 ![Spider gait preview](GAIT-PREVIEW-v0.39.png)
 
 ## Features
@@ -117,11 +122,6 @@ The reader's URL-entry workflow and the standalone crawler reject private and lo
 ## Project status
 
 This is an evolving project. Firefox extension loading is currently manual and temporary, and local-model integration is experimental. Page extraction, summaries, and browser behavior may vary between websites.
-
-## Contributors
-
-- [Matin](https://github.com/matinkalanigha-pixel)
-- [GitHub Copilot](https://github.com/features/copilot)
 
 ## About
 
