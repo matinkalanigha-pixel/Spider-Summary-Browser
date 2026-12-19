@@ -1,55 +1,122 @@
-# NEXUS-SPIDER v0.39 — Local Web Reader and Animated Spider
+# 🕷️ Spider Summary Browser
 
-NEXUS-SPIDER is a desktop web-reading companion. It displays a compact eight-legged mechanical spider over a web page, scans visible text, collects selected words and figures, and creates a readable summary.
+### A small desktop spider that reads web pages.
 
-The application uses a local Qt WebEngine browser and an optional local language model. It does not require a cloud AI API. Normal website access and the optional TradingView/Yahoo Finance chart-data feature do use the network.
+Spider Summary Browser is a desktop web-reading project built with Python. It uses a small animated mechanical spider to scan webpage content, collect relevant text, and create readable summaries.
 
-## Highlights
+The project is currently based on **NEXUS-SPIDER v0.39**.
 
-- Compact black chassis with a red central sensor.
-- Eight articulated legs with reachable inverse-kinematics targets.
-- Alternating diagonal gait groups with a rear-to-front stepping stagger.
-- The body visibly advances down the viewport during a scan instead of remaining pinned to one screen position.
-- Nearby text targets are assigned to available legs by distance and importance.
-- Firefox bridge captures the active page and sends readable page text to the local desktop app.
-- Extractive summaries work without an AI model.
-- Optional local-model refinement through a local GGUF file or local Hugging Face model directory.
-- Page crawling respects `robots.txt` and rejects non-public destinations by default.
+The main idea is simple: instead of just displaying extracted text, I wanted to make the reading process visual, with a spider that actually moves across the page.
 
-## Requirements
+\<p align="center">   \<img src="GAIT-CYCLE-v0.39.gif" alt="Spider walking animation" width="520"> \</p>
 
-- Linux desktop
-- Python 3.10 or newer
-- Firefox (optional, for the browser extension bridge)
-- Internet access for opening public websites and installing Python packages
-- PySide6 with QtWebEngine, and `requests`
+\<p align="center">
+&#x20; \<img src="GAIT-PREVIEW-v0.39.png" alt="Spider movement preview" width="520">
+\</p>
 
-## Install and run
+---
+
+## ✨ Features
+
+- 🕷️ Animated mechanical spider with eight articulated legs.
+- 🦿 Leg movement based on inverse kinematics.
+- 🚶 Body movement while scanning the page.
+- 📝 Webpage text extraction and filtering.
+- 🔎 Selection of nearby text targets during scanning.
+- 📄 Extractive summaries without requiring an AI model.
+- 🧠 Optional local AI model for summary refinement.
+- 🦊 Firefox extension integration.
+- 🔒 Local processing for the desktop application and optional local model.
+- 🌐 Bounded webpage crawling with restrictions on non-public destinations by default.
+
+## 🛠️ Built With
+
+- Python 3.10+
+- PySide6
+- Qt WebEngine
+- JavaScript
+- Firefox WebExtensions
+- HTML and CSS
+
+## 📋 Requirements
+
+Before installing, make sure you have:
+
+- A Linux desktop environment.
+- Python 3.10 or newer.
+- pip and venv support.
+- An internet connection for installing dependencies and accessing public websites.
+
+Firefox is optional. It is only needed if you want to use the browser extension bridge.
+
+## 🚀 Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/matinkalanigha-pixel/Spider-Summary-Browser.git
+```
+
+Enter the project directory:
+
+```bash
+cd Spider-Summary-Browser
+```
+
+Make the scripts executable:
 
 ```bash
 chmod +x install.sh run.sh
+```
+
+Run the installer:
+
+```bash
 ./install.sh
+```
+
+Start the application:
+
+```bash
 ./run.sh
 ```
 
-The installer creates a project-local `.venv`, installs the Python dependencies, and registers the Firefox native-messaging host.
+The installer creates a local Python virtual environment, installs the required dependencies, and registers the Firefox native-messaging host.
 
-### Enable the Firefox bridge
+## 🦊 Firefox Integration
 
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Select **Load Temporary Add-on**.
-3. Choose `extension/manifest.json`.
-4. Open or switch to a normal website tab.
+The Firefox extension can send the active webpage and its readable text to the desktop application.
 
-The temporary extension must be loaded again after Firefox restarts. The app can also open and read URLs directly without the extension.
+To load the extension:
 
-## Optional local AI summary
+1. Open Firefox.
 
-Without a model, NEXUS-SPIDER creates an extractive summary locally.
+2. Enter this address:
 
-To enable model-based refinement, set `NEXUS_LOCAL_MODEL` to either:
-- A local `.gguf` model file (requires `llama-cpp-python` in the project virtual environment), or
-- A local Hugging Face model directory (requires `transformers` and `torch`).
+   `about:debugging#/runtime/this-firefox`
+
+3. Click **Load Temporary Add-on**.
+
+4. Select `extension/manifest.json`.
+
+5. Open a normal website tab and use the extension.
+
+**Note:** Firefox temporary add-ons need to be loaded again after restarting Firefox.
+
+You can also open and read URLs directly from the desktop application without using the extension.
+
+## 🧠 Optional Local AI Model
+
+A local AI model is optional.
+
+Without a model, the application can still extract webpage text and generate an extractive summary.
+
+For model-based summary refinement, set the `NEXUS_LOCAL_MODEL` environment variable.
+
+It can point to either:
+
+- A local GGUF model file. This requires `llama-cpp-python` in the project virtual environment.
+- A local Hugging Face model directory. This requires `transformers` and `torch`.
 
 Example:
 
@@ -58,47 +125,118 @@ export NEXUS_LOCAL_MODEL="/absolute/path/to/model.gguf"
 ./run.sh
 ```
 
-No cloud model provider is used. Keep large model files outside this project directory.
+Large model files should be kept outside the project directory.
 
-## Tests
+The project does not require a cloud AI API for its normal reading and summarization workflow.
 
-Run all tests:
+## 🧪 Running Tests
+
+Run the test suite with:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The test suite covers:
+The current tests cover:
+
 - Eight-leg reach and articulation geometry.
-- Left/right mirroring and front/rear stance.
-- HTML extraction, including navigation-container filtering.
+- Left/right mirroring.
+- Front/rear stance.
+- HTML text extraction.
+- Navigation-container filtering.
 
-The pure-Python tests do not require PySide6. A live GUI and animation check still needs to be performed on the target desktop.
+The automated tests cover selected parts of the project. A separate check on the target desktop is still needed for the live GUI and animation.
 
-## Regenerate gait previews
+## 🎞️ Regenerating Movement Previews
+
+The movement preview can be regenerated with:
 
 ```bash
 .venv/bin/python tools/render_gait_preview.py
 ```
 
-## Project layout
+## 📁 Project Structure
 
 ```text
-NEXUS-SPIDER/
-├── extension/          Firefox extension
-├── native_host/        Firefox native-messaging host
-├── tests/              Geometry and page-extraction tests
-├── tools/              Gait preview renderer
-├── reader_spider.py    Page reader and bounded crawler
-├── spider.py           Qt desktop application and animation
+Spider-Summary-Browser/
+│
+├── extension/
+│   ├── background.js
+│   ├── content.js
+│   └── manifest.json
+│
+├── native_host/
+│   └── host.py
+│
+├── tests/
+│   ├── test_reader_spider.py
+│   └── test_spider_kinematics.py
+│
+├── tools/
+│   └── render_gait_preview.py
+│
+├── spider.py
 ├── spider_kinematics.py
+├── reader_spider.py
+│
 ├── install.sh
 ├── run.sh
-└── requirements.txt
+├── requirements.txt
+│
+├── GAIT-CYCLE-v0.39.gif
+└── GAIT-PREVIEW-v0.39.png
 ```
 
-## Notes
+## 🔐 Privacy and Network Notes
 
-- `NEXUS_ALLOW_PRIVATE=1` explicitly enables reading trusted intranet or local HTTP(S) sites. Leave it unset for public-web use.
-- The Firefox add-on is loaded temporarily through Firefox developer tools; it is not distributed through the Add-ons store.
-- The gait preview images are generated previews, not recordings of the live Qt application.
+The desktop application and optional local model can run locally.
+
+However, opening public websites, installing Python packages, and using optional online chart-data sources require network access.
+
+The crawler rejects non-public destinations by default.
+
+The `NEXUS_ALLOW_PRIVATE=1` environment variable explicitly enables access to trusted private or local HTTP(S) destinations. Leave it unset for normal public-web use.
+
+## 📌 Current Status
+
+This repository contains the v0.39 project files.
+
+Some parts, such as the spider's movement geometry and webpage extraction, have automated tests. The live desktop interface and browser integration should still be checked on the machine where the project is installed.
+
+There is still room to improve the animation, reading behavior, and overall user experience.
+
+## 👨‍💻 About the Developer
+
+Hi, I'm **Matin**.
+
+I'm an independent developer interested in Python, C/C++, Linux, and building small AI-related tools.
+
+Spider Summary Browser started as an experiment with a simple idea: what if a web reader could be represented by a little mechanical spider that walks through the page?
+
+This project is one step in exploring that idea.
+
+- GitHub: [@matinkalanigha-pixel](https://github.com/matinkalanigha-pixel)
+
+## 🤝 Contributions
+
+Suggestions, bug reports, and improvements are welcome.
+
+If you find a problem or have an idea for improving the project, feel free to open an issue or submit a pull request.
+
+## 📜 License
+
+This project is licensed under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license.
+
+You are free to use, modify, and share this project, including for commercial purposes, provided that you:
+
+- Give appropriate credit to the original author (**Matin**).
+- Include a link to the original repository.
+- Clearly indicate if any changes were made.
+- Do not imply that the original author endorses your version.
+
+**Original source:**  
+https://github.com/matinkalanigha-pixel/Spider-Summary-Browser
+
+**Author:** Matin
+
+License details: https://creativecommons.org/licenses/by/4.0/
