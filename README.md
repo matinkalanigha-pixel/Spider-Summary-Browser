@@ -129,6 +129,4 @@ Created by **Matin**. Suggestions, bug reports, and contributions are welcome.
 
 ## License
 
-This project is licensed under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license. See [`LICENSE`](LICENSE) for the full license text.
-
-When sharing the licensed project, provide appropriate credit to Matin, link to the [original repository](https://github.com/matinkalanigha-pixel/Spider-Summary-Browser), indicate changes if you made any, and do not imply endorsement. The license does not grant rights to third-party material or dependencies that may have their own terms.
+This project is licensed under the [MIT License](LICENSE). Unless otherwise noted, the MIT License applies to this project's own code and documentation; third-party materials and dependencies may have separate licenses.
