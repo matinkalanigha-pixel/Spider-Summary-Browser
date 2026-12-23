@@ -452,9 +452,43 @@ def read_active() -> PageResult | None:
 # Output
 # ─────────────────────────────────────────────────────────────
 
+def _unique_run_stamp(out_dir: Path) -> str:
+    """Atomically reserve a unique JSON/Markdown output-name pair."""
+    base = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    suffix = 0
+    while True:
+        candidate = base if suffix == 0 else f"{base}-{suffix:02d}"
+        json_path = out_dir / f"run-{candidate}.json"
+        md_path = out_dir / f"run-{candidate}.md"
+
+        # O_EXCL makes creation atomic: concurrent processes cannot reserve
+        # the same JSON filename. Reserve the matching Markdown path too.
+        try:
+            json_fd = os.open(json_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
+        except FileExistsError:
+            suffix += 1
+            continue
+
+        try:
+            md_fd = os.open(md_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
+        except FileExistsError:
+            os.close(json_fd)
+            json_path.unlink(missing_ok=True)
+            suffix += 1
+            continue
+        except OSError:
+            os.close(json_fd)
+            json_path.unlink(missing_ok=True)
+            raise
+
+        os.close(json_fd)
+        os.close(md_fd)
+        return candidate
+
+
 def save_run(results: list[PageResult], out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = _unique_run_stamp(out_dir)
     json_path = out_dir / f"run-{stamp}.json"
     json_path.write_text(json.dumps([asdict(r) for r in results], ensure_ascii=False, indent=2), encoding="utf-8")
 
