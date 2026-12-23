@@ -1,6 +1,9 @@
 import unittest
 
-from reader_spider import extract, _is_public_url
+from unittest.mock import Mock, patch
+import requests
+
+from reader_spider import Fetcher, extract, _is_public_url
 
 
 class ReaderSpiderExtractionTests(unittest.TestCase):
@@ -49,6 +52,78 @@ class ReaderSpiderExtractionTests(unittest.TestCase):
         self.assertEqual(page.description, "A short description")
         self.assertEqual(page.links[0]["url"], "https://example.com/about")
         self.assertEqual(page.links[0]["text"], "About us")
+
+
+
+
+class _FakeResponse:
+    def __init__(self, content_type="text/html; charset=utf-8", body=None, text=""):
+        self.status_code = 200
+        self.headers = {"content-type": content_type}
+        self.encoding = "utf-8"
+        self.url = "https://example.com/"
+        self._body = body if body is not None else [b"<html><body><p>Example content</p></body></html>"]
+        self.text = text
+        self.closed = False
+
+    def iter_content(self, chunk_size):
+        yield from self._body
+
+    def close(self):
+        self.closed = True
+
+
+class _BrokenStreamResponse(_FakeResponse):
+    def iter_content(self, chunk_size):
+        raise requests.ConnectionError("simulated stream failure")
+        yield b""  # Makes this function a generator.
+
+
+class FetcherResponseCleanupTests(unittest.TestCase):
+    def test_get_closes_response_after_success(self):
+        fetcher = Fetcher(delay=0)
+        response = _FakeResponse()
+        fetcher._safe_get = Mock(return_value=response)
+
+        with patch("reader_spider._is_public_url", return_value=True):
+            result = fetcher.get("https://example.com/")
+
+        self.assertEqual(result.status, 200)
+        self.assertFalse(result.error)
+        self.assertTrue(response.closed)
+
+    def test_get_closes_response_for_non_text_content(self):
+        fetcher = Fetcher(delay=0)
+        response = _FakeResponse(content_type="application/pdf")
+        fetcher._safe_get = Mock(return_value=response)
+
+        with patch("reader_spider._is_public_url", return_value=True):
+            result = fetcher.get("https://example.com/file.pdf")
+
+        self.assertIn("not a text page", result.error)
+        self.assertTrue(response.closed)
+
+    def test_get_closes_response_when_streaming_fails(self):
+        fetcher = Fetcher(delay=0)
+        response = _BrokenStreamResponse()
+        fetcher._safe_get = Mock(return_value=response)
+
+        with patch("reader_spider._is_public_url", return_value=True):
+            result = fetcher.get("https://example.com/")
+
+        self.assertIn("simulated stream failure", result.error)
+        self.assertTrue(response.closed)
+
+    def test_robots_response_is_closed_after_reading(self):
+        fetcher = Fetcher(delay=0)
+        response = _FakeResponse(body=[], text="User-agent: *\nAllow: /\n")
+        fetcher._safe_get = Mock(return_value=response)
+
+        with patch("reader_spider._is_public_url", return_value=True):
+            allowed = fetcher.allowed_by_robots("https://example.com/page")
+
+        self.assertTrue(allowed)
+        self.assertTrue(response.closed)
 
 
 if __name__ == "__main__":
