@@ -284,14 +284,17 @@ class Fetcher:
             rp = urllib.robotparser.RobotFileParser()
             try:
                 r = self._safe_get(origin + "/robots.txt", timeout=self.timeout)
-                if r.status_code == 200:
-                    rp.parse(r.text.splitlines())
-                elif r.status_code in (401, 403) or r.status_code >= 500:
-                    self._robots[origin] = None  # fail closed
-                    return False
-                else:
-                    rp.parse([])
-                self._robots[origin] = rp
+                try:
+                    if r.status_code == 200:
+                        rp.parse(r.text.splitlines())
+                    elif r.status_code in (401, 403) or r.status_code >= 500:
+                        self._robots[origin] = None  # fail closed
+                        return False
+                    else:
+                        rp.parse([])
+                    self._robots[origin] = rp
+                finally:
+                    r.close()
             except (requests.RequestException, ValueError, OSError):
                 self._robots[origin] = None
         rp = self._robots[origin]
@@ -304,6 +307,7 @@ class Fetcher:
         if wait > 0:
             time.sleep(wait)
         self._last = time.time()
+        r = None
         try:
             r = self._safe_get(url, timeout=self.timeout, stream=True)
             ctype = r.headers.get("content-type", "").lower()
@@ -323,6 +327,9 @@ class Fetcher:
             return res
         except (requests.RequestException, ValueError, OSError) as e:
             return PageResult(url=url, error=str(e)[:200])
+        finally:
+            if r is not None:
+                r.close()
 
 
 # ─────────────────────────────────────────────────────────────
