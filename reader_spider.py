@@ -387,14 +387,59 @@ def crawl(start_urls: list[str], max_pages: int = 20, max_depth: int = 1,
 def read_active() -> PageResult | None:
     if not ACTIVE_PAGE.exists():
         return None
-    data = json.loads(ACTIVE_PAGE.read_text(encoding="utf-8"))
+
+    try:
+        raw = ACTIVE_PAGE.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return PageResult(
+            url=str(ACTIVE_PAGE),
+            error=f"Unable to read active page data: {exc}",
+        )
+
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return PageResult(
+            url=str(ACTIVE_PAGE),
+            error=f"Invalid active page JSON: {exc.msg}",
+        )
+
+    if not isinstance(data, dict):
+        return PageResult(
+            url=str(ACTIVE_PAGE),
+            error="Invalid active page data: expected a JSON object",
+        )
+
+    for field_name in ("url", "title", "text", "captured_at"):
+        value = data.get(field_name, "")
+        if not isinstance(value, str):
+            return PageResult(
+                url=str(ACTIVE_PAGE),
+                error=f"Invalid active page data: '{field_name}' must be a string",
+            )
+
+    headings = data.get("headings", [])
+    if not isinstance(headings, list) or not all(isinstance(item, str) for item in headings):
+        return PageResult(
+            url=str(ACTIVE_PAGE),
+            error="Invalid active page data: 'headings' must be a list of strings",
+        )
+
+    links = data.get("links", [])
+    if not isinstance(links, list) or not all(isinstance(item, dict) for item in links):
+        return PageResult(
+            url=str(ACTIVE_PAGE),
+            error="Invalid active page data: 'links' must be a list of objects",
+        )
+
+    text = data.get("text", "")
     return PageResult(
         url=data.get("url", ""),
         title=data.get("title", ""),
-        headings=data.get("headings", []),
-        text=data.get("text", ""),
-        links=data.get("links", []),
-        word_count=len((data.get("text") or "").split()),
+        headings=headings,
+        text=text,
+        links=links,
+        word_count=len(text.split()),
         fetched_at=data.get("captured_at", ""),
     )
 
