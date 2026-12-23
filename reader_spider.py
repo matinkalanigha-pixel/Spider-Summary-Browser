@@ -59,6 +59,7 @@ class PageResult:
     fetched_at: str = ""
     status: int = 0
     error: str = ""
+    truncated: bool = False
 
 
 # ─────────────────────────────────────────────────────────────
@@ -314,13 +315,16 @@ class Fetcher:
             if "html" not in ctype and "text" not in ctype:
                 return PageResult(url=url, status=r.status_code, error=f"not a text page ({ctype or 'unknown'})")
             chunks, size = [], 0
+            truncated = False
             for chunk in r.iter_content(16384):
                 size += len(chunk)
                 if size > self.max_bytes:
+                    truncated = True
                     break
                 chunks.append(chunk)
             html = b"".join(chunks).decode(r.encoding or "utf-8", errors="replace")
             res = extract(html, r.url)
+            res.truncated = truncated
             res.status = r.status_code
             if r.status_code >= 400:
                 res.error = f"HTTP {r.status_code}"
@@ -460,6 +464,8 @@ def save_run(results: list[PageResult], out_dir: Path) -> Path:
         md.append(f"- URL: {r.url}")
         if r.error:
             md.append(f"- Error: {r.error}")
+        if r.truncated:
+            md.append("- Content: truncated at the configured byte limit")
         md.append(f"- Words: {r.word_count}")
         if r.headings:
             md.append("- Headings: " + " | ".join(r.headings[:15]))
